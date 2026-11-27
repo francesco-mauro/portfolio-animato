@@ -47,10 +47,13 @@ a {
  * l'hook, qui diventano uno spostamento con translate, che si somma al transform
  * senza toccarlo. Con Motion Off l'hook è spento e le variabili non ci sono; chi
  * chiede al sistema meno movimento non ha lo spostamento (regola in fondo).
+ * Il rimbalzo è la curva Out back, che supera la meta e torna come una molla. Un
+ * bottone che ha già una sua transition nel CSS Module deve ripetere lì anche
+ * translate, perché la sua prende il posto di questa (come i link dei Contatti).
  */
 [data-magnetic] {
   translate: var(--mag-x, 0) var(--mag-y, 0);
-  transition: translate 0.25s var(--ease-soft);
+  transition: translate 0.45s var(--ease-out-back);
 }
 
 ::selection {

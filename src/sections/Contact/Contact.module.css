@@ -80,9 +80,12 @@
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
+  /* translate è il rimbalzo dei bottoni magnetici: va ripetuto qui, perché questa
+     transition prende il posto di quella di styles/global.css */
   transition:
     background-color 0.25s,
-    color 0.25s;
+    color 0.25s,
+    translate 0.45s var(--ease-out-back);
 }
 
 .link:hover {
