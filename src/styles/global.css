@@ -42,6 +42,17 @@ a {
   color: inherit;
 }
 
+/*
+ * I bottoni magnetici (hooks/useMagnetic): le variabili --mag-x e --mag-y le scrive
+ * l'hook, qui diventano uno spostamento con translate, che si somma al transform
+ * senza toccarlo. Con Motion Off l'hook è spento e le variabili non ci sono; chi
+ * chiede al sistema meno movimento non ha lo spostamento (regola in fondo).
+ */
+[data-magnetic] {
+  translate: var(--mag-x, 0) var(--mag-y, 0);
+  transition: translate 0.25s var(--ease-soft);
+}
+
 ::selection {
   background: var(--color-coral);
   color: #fff;
@@ -143,5 +154,8 @@ html[data-motion='off'] .reveal {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+  [data-magnetic] {
+    translate: none;
   }
 }

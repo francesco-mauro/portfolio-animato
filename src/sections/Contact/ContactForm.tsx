@@ -125,7 +125,7 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
         <label htmlFor="contact-website">Website</label>
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <button type="submit" className={styles.button} disabled={status === 'sending'}>
+      <button type="submit" className={styles.button} disabled={status === 'sending'} data-magnetic="">
         {t(status === 'sending' ? contactForm.sending : contactForm.send)}
       </button>
       {/* Sempre nella pagina, anche vuoto: un lettore di schermo annuncia solo i cambi di una regione che c'era già */}

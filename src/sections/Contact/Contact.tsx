@@ -48,7 +48,7 @@ export function Contact() {
           <p className={styles.note}>{fill(t(ui.contact.note), { role: profile.role, city: t(profile.city) })}</p>
           <div className={styles.links}>
             {profile.links.map((link) => (
-              <a key={link.href} href={link.href} className={styles.link} target="_blank" rel="noreferrer">
+              <a key={link.href} href={link.href} className={styles.link} target="_blank" rel="noreferrer" data-magnetic="">
                 {link.label}
               </a>
             ))}

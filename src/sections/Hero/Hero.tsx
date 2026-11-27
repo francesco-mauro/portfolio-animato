@@ -65,7 +65,7 @@ export function Hero() {
       >
         <span className={styles.cardLabel}>{t(ui.hero.firstInShowcase)}</span>
         <strong className={styles.cardTitle}>{t(first.title)}</strong>
-        <a className={styles.cardButton} href={repoUrl(first.repo)} target="_blank" rel="noreferrer">
+        <a className={styles.cardButton} href={repoUrl(first.repo)} target="_blank" rel="noreferrer" data-magnetic="">
           {t(ui.hero.open)}
         </a>
       </FloatingCard>

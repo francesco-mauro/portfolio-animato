@@ -180,11 +180,11 @@ function ProjectItem({ project, index, column }: { project: Project; index: numb
           ))}
         </ul>
         <div className={styles.links}>
-          <a className={styles.link} href={repoUrl(project.repo)} target="_blank" rel="noreferrer">
+          <a className={styles.link} href={repoUrl(project.repo)} target="_blank" rel="noreferrer" data-magnetic="">
             {t(ui.projects.viewOnGitHub)} <span aria-hidden="true">→</span>
           </a>
           {project.demo && (
-            <a className={styles.link} href={project.demo} target="_blank" rel="noreferrer">
+            <a className={styles.link} href={project.demo} target="_blank" rel="noreferrer" data-magnetic="">
               {t(ui.projects.tryDemo)} <span aria-hidden="true">→</span>
             </a>
           )}
