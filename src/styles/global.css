@@ -4,6 +4,7 @@
  * e i due interruttori del movimento:
  *  - data-motion="off" su <html> (scelto con MotionToggle) ferma tutte le animazioni;
  *  - prefers-reduced-motion del sistema fa lo stesso, per chi lo ha attivo.
+ * La stampa (@media print) fa lo stesso: sulla carta tutto è già al suo posto.
  * La classe .reveal è usata da useReveal: l'elemento entra quando arriva nello schermo.
  * L'uso da tastiera: l'anello del focus e il link «Salta al contenuto» (test:
  * tests/keyboard.spec.ts).
@@ -148,6 +149,27 @@ html[data-motion='off'] .reveal {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  [data-magnetic] {
+    translate: none;
+  }
+}
+
+/*
+ * Stampa e PDF: nessuno scroll fa entrare i pezzi, quindi è come Motion Off. Senza questo
+ * le schede dei progetti mai scorse (animation-timeline: view()) e i titoli con .reveal
+ * restavano trasparenti sulla carta. Test: tests/print.spec.ts
+ */
+@media print {
   *,
   *::before,
   *::after {
