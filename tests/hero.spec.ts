@@ -47,12 +47,12 @@ test('a 390 px il titolo resta dentro lo schermo', async ({ page }) => {
   expect(box!.x + box!.width).toBeLessThanOrEqual(390)
 })
 
-test('su un computer il titolo è a 80 px, più grande dei 68 di prima', async ({ page }) => {
+test('su un computer il titolo è a 88 px, più grande degli 80 di prima', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const size = await page.getByRole('heading', { level: 1 }).evaluate((el) => getComputedStyle(el).fontSize)
 
-  expect(size).toBe('80px')
+  expect(size).toBe('88px')
 })
 
 test('il nome in alto a sinistra e la città in alto a destra si vedono bene', async ({ page }) => {

@@ -63,15 +63,17 @@
   position: relative;
   z-index: 3;
   text-align: center;
-  max-width: 960px;
+  /* 1080 e non più 960: a 88 px il secondo pezzo del titolo, con Verdana, è largo 1025 px */
+  max-width: 1080px;
 }
 
 .title {
   position: relative;
   color: var(--color-coral);
-  /* Il secondo pezzo del titolo è lungo: a 80 px sta su una riga nei 960 px di .center
-     anche con un font largo come DejaVu Sans, quello che Linux usa al posto di Segoe UI */
-  font-size: clamp(40px, 5.6vw, 80px);
+  /* Il secondo pezzo del titolo è lungo: a 88 px sta su una riga nei 1080 px di .center
+     anche con un font largo come DejaVu Sans, quello che Linux usa al posto di Segoe UI,
+     e Verdana, più largo ancora (test: tests/hero.spec.ts) */
+  font-size: clamp(44px, 6.2vw, 88px);
   font-weight: 600;
 }
 
