@@ -4,7 +4,9 @@
  * progetti con una demo online hanno, sopra l'immagine ferma, un breve video della demo
  * (src/assets/previews/, da dove viene ognuno è scritto nel README di quella cartella).
  * Col mouse sopra la scheda il video parte e si vede, togliendo il mouse si ferma, sparisce
- * e torna all'inizio. Undici controlli:
+ * e torna all'inizio; lo stesso fa chi gira la pagina con Tab: quando il focus arriva su un
+ * link della scheda il video parte, e si ferma, sparisce e torna all'inizio quando il focus
+ * esce dalla scheda. Sedici controlli:
  *  - hanno il video solo le schede con il link «Prova la demo» e quella degli incidenti
  *    stradali, che al posto della demo mostra le pagine della dashboard Power BI, ognuna
  *    con due formati (WebM per Chrome e Firefox, MP4 per Safari);
@@ -27,6 +29,11 @@
  *  - togliendo il mouse si ferma, sparisce e riparte da capo;
  *  - con Motion Off resta fermo anche col mouse sopra;
  *  - resta fermo anche se il sistema chiede meno movimento, con Motion rimesso su On;
+ *  - col Tab su un link della scheda il video parte e si vede, come col mouse;
+ *  - passando da un link all'altro della stessa scheda il focus non esce, e il video continua;
+ *  - uscendo dalla scheda con il Tab si ferma, sparisce e riparte da capo;
+ *  - con Motion Off resta fermo anche col Tab dentro la scheda;
+ *  - resta fermo anche col Tab se il sistema chiede meno movimento, con Motion rimesso su On;
  *  - sul telefono, toccando la scheda, non parte e non si scarica: lì vale l'immagine.
  * «Parte» vuol dire che il video non è in pausa e il suo tempo va avanti: lo dice il
  * browser, non un'animazione CSS. Le schede si trovano dalla struttura (#progetti > ul > li),
@@ -143,6 +150,20 @@ async function firstDemoCard(page: Page) {
   const card = demoCards(page).first()
   await card.scrollIntoViewIfNeeded()
   return { card, video: card.locator('video') }
+}
+
+/** Se il focus della pagina è dentro la scheda. */
+const focusIsInside = (card: Locator) => card.evaluate((el) => el.contains(document.activeElement))
+
+/**
+ * Porta il focus su un link della scheda come chi gira la pagina con Tab: si preme Tab dal
+ * principio della pagina finché il focus non entra nella scheda. Sono fermate vere, quindi
+ * il focus arriva da tastiera (:focus-visible) e non da un click.
+ */
+async function tabToCard(page: Page, card: Locator) {
+  // Le fermate della pagina sono una quarantina: 80 Tab bastano anche se ne arrivano altre.
+  for (let i = 0; i < 80 && !(await focusIsInside(card)); i++) await page.keyboard.press('Tab')
+  expect(await focusIsInside(card), 'il Tab non è arrivato a un link della scheda').toBe(true)
 }
 
 test.describe('col mouse, sul computer', () => {
@@ -279,6 +300,95 @@ test.describe('col mouse, sul computer', () => {
     const { card, video } = await firstDemoCard(page)
 
     await card.hover()
+    await page.waitForTimeout(800)
+    const state = await stateOf(video)
+    expect(state.paused).toBe(true)
+    expect(state.opacity).toBe(0)
+  })
+})
+
+/**
+ * La tastiera, sul computer. Il mouse resta sul menu a pillola, che è fisso: scorrendo la
+ * pagina non finisce mai sopra una scheda, quindi a tenere acceso il video è solo il focus.
+ */
+test.describe('da tastiera, sul computer', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+  })
+
+  test('col Tab su un link della scheda il video parte e si vede', async ({ page }) => {
+    await setMotion(page, 'On')
+    const card = demoCards(page).first()
+    const video = card.locator('video')
+
+    const atRest = await stateOf(video)
+    expect(atRest.paused, 'a riposo è fermo').toBe(true)
+    expect(atRest.opacity, 'a riposo è trasparente').toBe(0)
+
+    await tabToCard(page, card)
+    await expect.poll(async () => (await stateOf(video)).time, { timeout: 8000 }).toBeGreaterThan(0.3)
+    expect((await stateOf(video)).paused).toBe(false)
+    await expect.poll(async () => (await stateOf(video)).opacity).toBe(1)
+  })
+
+  test('passando da un link all’altro della stessa scheda il video continua', async ({ page }) => {
+    await setMotion(page, 'On')
+    const card = demoCards(page).first()
+    const video = card.locator('video')
+
+    await tabToCard(page, card)
+    await expect.poll(async () => (await stateOf(video)).time, { timeout: 8000 }).toBeGreaterThan(0.3)
+
+    // Il secondo link della scheda, «Prova la demo»: il focus resta dentro, il video pure.
+    await page.keyboard.press('Tab')
+    expect(await focusIsInside(card), 'il focus è ancora nella scheda').toBe(true)
+    const after = await stateOf(video)
+    expect(after.paused, 'il video non si ferma').toBe(false)
+    expect(after.time, 'non torna all’inizio').toBeGreaterThan(0.3)
+  })
+
+  test('uscendo dalla scheda con il Tab il video si ferma, sparisce e riparte da capo', async ({ page }) => {
+    await setMotion(page, 'On')
+    const card = demoCards(page).first()
+    const video = card.locator('video')
+
+    await tabToCard(page, card)
+    await expect.poll(async () => (await stateOf(video)).time, { timeout: 8000 }).toBeGreaterThan(0.3)
+
+    // La scheda ha due link: altri Tab portano il focus fuori.
+    for (let i = 0; i < 3 && (await focusIsInside(card)); i++) await page.keyboard.press('Tab')
+    expect(await focusIsInside(card), 'il focus è uscito dalla scheda').toBe(false)
+
+    await expect.poll(async () => (await stateOf(video)).paused).toBe(true)
+    expect((await stateOf(video)).time, 'riparte da capo').toBe(0)
+    await expect.poll(async () => (await stateOf(video)).opacity).toBe(0)
+  })
+
+  test('con Motion Off il video resta fermo anche col Tab dentro la scheda', async ({ page }) => {
+    await setMotion(page, 'Off')
+    const card = demoCards(page).first()
+    const video = card.locator('video')
+
+    await tabToCard(page, card)
+    await page.waitForTimeout(800)
+    const state = await stateOf(video)
+    expect(state.paused).toBe(true)
+    expect(state.time).toBe(0)
+    expect(state.opacity).toBe(0)
+  })
+
+  test('con il sistema che chiede meno movimento il video resta fermo anche col Tab', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    // Con questa richiesta il sito parte da Off: si rimette On, così a tenere fermo il video
+    // resta solo il controllo di prefers-reduced-motion.
+    await setMotion(page, 'On')
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'on')
+    const card = demoCards(page).first()
+    const video = card.locator('video')
+
+    await tabToCard(page, card)
     await page.waitForTimeout(800)
     const state = await stateOf(video)
     expect(state.paused).toBe(true)

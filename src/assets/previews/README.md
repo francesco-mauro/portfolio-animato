@@ -15,7 +15,7 @@ Tutte del 10 novembre 2026, tranne tre. `incidenti.webp` è del 12 novembre 2026
 
 ## I video
 
-I quattro progetti con una demo online, e quello con la dashboard Power BI, hanno anche un breve video, che parte col mouse sopra la scheda (`tests/animated-previews.spec.ts`). Ognuno c'è in due formati, WebM (VP9) e MP4 (H.264), 720×450, 24 fotogrammi al secondo, senza audio.
+I quattro progetti con una demo online, e quello con la dashboard Power BI, hanno anche un breve video, che parte col mouse sopra la scheda o col Tab su un link della scheda (`tests/animated-previews.spec.ts`). Ognuno c'è in due formati, WebM (VP9) e MP4 (H.264), 720×450, 24 fotogrammi al secondo, senza audio.
 
 | File | Progetto | Cosa si vede | Durata |
 |---|---|---|---|

@@ -35,7 +35,7 @@ npm run test:e2e   # end-to-end tests with Playwright in a real browser (tests/)
 | 4 | **Projects** | six cards, each with a real preview of the project that zooms in with the mouse over it. The two featured ones at the top are larger and tell the project in three parts: the starting point, what I did, what came out of it. The other four sit below them, in a row on a wide screen. They come in one after another as you scroll, in CSS only (`animation-timeline: view()`), and tilt towards the mouse |
 | 5 | **Contact** | coral background, a disc turns in perspective. With the contact server running, a contact form too (see below) |
 
-In the four project cards with an online demo, a short video of the demo starts with the mouse over it. The road accidents card has no demo and shows a video of its Power BI dashboard.
+In the four project cards with an online demo, a short video of the demo starts with the mouse over it, or when a keyboard visitor tabs onto a link in the card; it stops, hides and goes back to the start when the mouse leaves and the focus moves on. The road accidents card has no demo and shows a video of its Power BI dashboard.
 
 Always there: the **cursor** (a dot plus a ring that follows it), and the **pill menu** at the bottom centre. Its last button opens the **preferences panel**, with language, theme and Motion. The **light and dark theme** starts from the system theme, remembers the choice and animates the change with View Transitions. At the top, the **reading bar**: an indigo line that fills up as the page scrolls, in CSS only (`animation-timeline: scroll()`). Switch to another tab and the **tab title** calls you back ("Torna qui 👋", or "Come back 👋" in English), then goes back to normal when you return.
 

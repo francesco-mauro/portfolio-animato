@@ -14,18 +14,19 @@
  * di prima: useReveal e la classe reveal, sfasata di 90 ms dalla scheda precedente.
  * In cima a ogni scheda c'è l'anteprima, uno scatto vero del progetto (src/assets/previews/,
  * test in tests/previews.spec.ts): col mouse sopra la scheda si ingrandisce un poco.
- * I progetti con una demo online, e quello con la dashboard Power BI, hanno anche un breve video, sopra l'immagine
- * (PreviewVideo, test in tests/animated-previews.spec.ts): parte quando il mouse entra nella
- * scheda e si ferma, torna all'inizio e sparisce quando esce. Non parte con un tocco (sul
- * telefono resta l'immagine), con Motion Off né se il sistema chiede meno movimento, e il
- * browser non lo scarica finché non parte (preload="none").
+ * I progetti con una demo online, e quello con la dashboard Power BI, hanno anche un breve
+ * video, sopra l'immagine (PreviewVideo, test in tests/animated-previews.spec.ts): parte
+ * quando il mouse entra nella scheda o quando un link della scheda prende il focus da
+ * tastiera, e si ferma, torna all'inizio e sparisce quando escono tutti e due. Non parte con
+ * un tocco (sul telefono resta l'immagine), con Motion Off né se il sistema chiede meno
+ * movimento, e il browser non lo scarica finché non parte (preload="none").
  * I dati arrivano da src/data/projects.ts: qui c'è solo la forma.
  * Se il progetto ha una demo online compare anche il link "Prova la demo".
  * Titolo, descrizione o racconto, data e testo alternativo arrivano nelle due lingue: t() di
  * useLanguage sceglie quella corrente. I testi dei link, le tre etichette del racconto e il
  * titolo della sezione stanno in src/data/ui.ts.
  */
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type RefObject } from 'react'
 import { FloatingCard } from '../../components/FloatingCard/FloatingCard.tsx'
 import { useMotionMode } from '../../hooks/useMotionMode.ts'
 import { useReveal } from '../../hooks/useReveal.ts'
@@ -69,14 +70,21 @@ function PreviewVideo({ sources, videoRef, playing, onPlaying, onPause }: {
 }
 
 /**
- * Accende e spegne il video di una scheda: start va sull'entrata del puntatore, stop sull'uscita.
- * Parte solo col mouse (pointerType 'mouse': un tocco sul telefono no), con Motion On o X-ray,
- * e se il sistema non chiede meno movimento. Se Motion passa a Off mentre va, si ferma.
+ * Accende e spegne il video di una scheda. Ha due ingressi: il mouse che entra nella scheda
+ * e il focus da tastiera su un suo link. Il video va quando almeno uno dei due è aperto,
+ * con Motion On o X-ray e se il sistema non chiede meno movimento; si ferma quando sono
+ * usciti tutti e due. Del mouse conta solo quello vero (pointerType 'mouse': un tocco sul
+ * telefono no); del focus conta solo quello da tastiera (:focus-visible: un click del mouse
+ * non lo accende, lo accende già il puntatore). Se Motion passa a Off mentre va, si ferma.
  */
 function usePreviewVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   const { mode } = useMotionMode()
+  // Gli ingressi aperti: il mouse sopra la scheda, il focus da tastiera dentro la scheda.
+  const open = useRef({ pointer: false, focus: false })
+
+  const canPlay = () => mode !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // La pausa fa scattare l'evento pause, che spegne playing: qui si tocca solo il video.
   const stop = () => {
@@ -86,23 +94,57 @@ function usePreviewVideo() {
     video.currentTime = 0
   }
 
-  const start = (event: PointerEvent) => {
+  // Il video segue gli ingressi: aperto uno solo, va; chiusi tutti e due, si ferma.
+  const follow = () => {
     const video = videoRef.current
-    if (!video || event.pointerType !== 'mouse' || mode === 'off') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // play() fallisce se il mouse esce prima che il video sia pronto (pause() lo interrompe): va bene così.
+    if (!video) return
+    if (!(open.current.pointer || open.current.focus) || !canPlay()) {
+      stop()
+      return
+    }
+    // play() fallisce se l'ingresso si chiude prima che il video sia pronto (pause() lo interrompe): va bene così.
     video.play().catch(() => {})
+  }
+
+  const onPointerEnter = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    open.current.pointer = true
+    follow()
+  }
+
+  const onPointerLeave = () => {
+    open.current.pointer = false
+    follow()
+  }
+
+  const onFocus = (event: FocusEvent<HTMLLIElement>) => {
+    if (!event.target.matches(':focus-visible')) return
+    open.current.focus = true
+    follow()
+  }
+
+  const onBlur = (event: FocusEvent<HTMLLIElement>) => {
+    // Il focus passa all'altro link della scheda: non è uscito, il video continua.
+    if (event.relatedTarget && event.currentTarget.contains(event.relatedTarget)) return
+    open.current.focus = false
+    follow()
   }
 
   useEffect(() => {
     if (mode !== 'off') return
-    const video = videoRef.current
-    if (!video) return
-    video.pause()
-    video.currentTime = 0
+    stop()
   }, [mode])
 
-  return { videoRef, playing, onPlaying: () => setPlaying(true), onPause: () => setPlaying(false), start, stop }
+  return {
+    videoRef,
+    playing,
+    onPlaying: () => setPlaying(true),
+    onPause: () => setPlaying(false),
+    onPointerEnter,
+    onPointerLeave,
+    onFocus,
+    onBlur,
+  }
 }
 
 /** Il racconto di una scheda in evidenza: tre etichette, ognuna con la sua frase. */
@@ -146,8 +188,10 @@ function ProjectItem({ project, index, column }: { project: Project; index: numb
       ref={ref}
       className={`reveal ${styles.item}`}
       style={style}
-      onPointerEnter={sources ? video.start : undefined}
-      onPointerLeave={sources ? video.stop : undefined}
+      onPointerEnter={sources ? video.onPointerEnter : undefined}
+      onPointerLeave={sources ? video.onPointerLeave : undefined}
+      onFocus={sources ? video.onFocus : undefined}
+      onBlur={sources ? video.onBlur : undefined}
     >
       <FloatingCard
         tone={project.tone}

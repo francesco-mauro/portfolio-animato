@@ -83,8 +83,8 @@ export const projects: Project[] = [
         en: 'This site, in React, TypeScript and Vite. The 3D shapes and floating cards are CSS, and TypeScript drives the text that lights up on scroll. In the X-ray view every piece says how it is made, for example "CSS · sphere · radial gradient".',
       },
       result: {
-        it: 'Due lingue, uso da tastiera, nessuna violazione axe. I 131 test end-to-end con Playwright girano a ogni push.',
-        en: 'Two languages, keyboard support, no axe violations. The 131 end-to-end Playwright tests run on every push.',
+        it: 'Due lingue, uso da tastiera, nessuna violazione axe. I 186 test end-to-end con Playwright girano a ogni push.',
+        en: 'Two languages, keyboard support, no axe violations. The 186 end-to-end Playwright tests run on every push.',
       },
     },
     stack: ['React', 'TypeScript', 'Vite', 'Playwright'],
